@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>即興の余白</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap');
+:root {
+  --bg:#0e0e12;--bg2:#15151c;--bg3:#1c1c26;--bg4:#242433;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#e8e8f0;--text2:#9090a8;--text3:#55556a;
+  --accent:#7c6bff;--accent2:#a599ff;
+  --accent-bg:rgba(124,107,255,0.12);--accent-border:rgba(124,107,255,0.3);
+  --gold:#c8a84b;--gold-bg:rgba(200,168,75,0.1);--gold-border:rgba(200,168,75,0.25);
+  --teal:#3ec9a7;--teal-bg:rgba(62,201,167,0.08);--teal-border:rgba(62,201,167,0.2);
+  --red:#e05c5c;--red-bg:rgba(224,92,92,0.1);--red-border:rgba(224,92,92,0.25);
+  --green:#5cb85c;--green-bg:rgba(92,184,92,0.1);--green-border:rgba(92,184,92,0.25);
+  --orange:#e09050;--radius:12px;--radius-sm:8px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;font-weight:300;min-height:100vh;-webkit-text-size-adjust:100%;padding-bottom:calc(96px + var(--safe-bottom));}
+.wrap{max-width:480px;margin:0 auto;padding:1.25rem 1rem 1rem;}
+ 
+/* ── Header ── */
+.eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--accent2);text-align:center;margin-bottom:.4rem;text-transform:uppercase;}
+.title{font-family:'Syne',sans-serif;font-size:22px;font-weight:600;text-align:center;margin-bottom:.2rem;}
+.subtitle{font-size:11px;color:var(--text3);text-align:center;margin-bottom:1rem;line-height:1.6;}
+ 
+/* ── Mode Toggle ── */
+.mode-row{display:flex;gap:6px;margin-bottom:1.1rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:5px;}
+.mode-btn{flex:1;min-height:40px;font-size:13px;font-family:'Noto Sans JP',sans-serif;cursor:pointer;border-radius:9px;border:none;background:transparent;color:var(--text2);transition:background .15s,color .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.mode-btn.active{background:var(--accent-bg);color:var(--accent2);border:1px solid var(--accent-border);}
+ 
+/* ── Selection Panel ── */
+.sel-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1rem;}
+.sel-section{margin-bottom:1rem;}
+.sel-section:last-child{margin-bottom:0;}
+.sel-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);margin-bottom:.55rem;display:flex;align-items:center;gap:6px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--text3);display:inline-block;flex-shrink:0;transition:background .2s;}
+.dot.set{background:var(--accent);}
+.dot.teal{background:var(--text3);}
+.dot.teal.set{background:var(--teal);}
+.sel-clear{font-size:10px;color:var(--text3);background:none;border:none;cursor:pointer;font-family:'DM Mono',monospace;padding:2px 4px;margin-left:4px;-webkit-tap-highlight-color:transparent;}
+.sel-clear:active{color:var(--red);}
+.f-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);}
+ 
+/* ── Chips ── */
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{font-size:13px;padding:10px 15px;min-height:44px;border-radius:22px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:'Noto Sans JP',sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;display:flex;align-items:center;transition:background .12s,border-color .12s,color .12s;}
+.chip.on{background:var(--accent-bg);color:var(--accent2);border-color:var(--accent-border);}
+.chip.d1.on{background:var(--green-bg);color:var(--green);border-color:var(--green-border);}
+.chip.d2.on{background:var(--gold-bg);color:var(--gold);border-color:var(--gold-border);}
+.chip.d3.on{background:var(--red-bg);color:var(--red);border-color:var(--red-border);}
+ 
+/* ── Part Preset chips ── */
+.part-chip-btn{font-size:13px;padding:10px 15px;min-height:44px;border-radius:22px;border:1px solid var(--teal-border);background:var(--bg3);color:var(--teal);cursor:pointer;font-family:'Noto Sans JP',sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;display:flex;align-items:center;gap:4px;transition:background .12s,border-color .12s,color .12s;}
+.part-chip-btn.on{background:var(--teal);color:var(--bg2);border-color:var(--teal);}
+ 
+/* ── History ── */
+.history-tabs{display:flex;gap:6px;margin-bottom:1rem;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
+.history-tabs::-webkit-scrollbar{display:none;}
+.h-tab{font-size:12px;padding:10px 16px;min-height:40px;border-radius:20px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);cursor:pointer;white-space:nowrap;font-family:'Noto Sans JP',sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex-shrink:0;}
+.h-tab.active{background:var(--accent-bg);color:var(--accent2);border-color:var(--accent-border);}
+ 
+/* ── Skeleton ── */
+@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+.skeleton{border-radius:var(--radius);border:1px solid var(--border);padding:1rem;margin-bottom:.7rem;background:var(--bg2);}
+.skel-line{height:12px;border-radius:4px;background:linear-gradient(90deg,var(--bg3) 25%,var(--bg4) 50%,var(--bg3) 75%);background-size:400px 100%;animation:shimmer 1.4s infinite;margin-bottom:8px;}
+.skel-line.short{width:40%}.skel-line.mid{width:65%}.skel-line.full{width:100%}.skel-line.tall{height:20px}
+ 
+/* ── Result cards ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.result{animation:fadeUp .25s ease;}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:1rem;justify-content:center;}
+.tag{font-size:11px;padding:4px 10px;border-radius:20px;background:var(--accent-bg);color:var(--accent2);border:1px solid var(--accent-border);font-family:'DM Mono',monospace;}
+.card{border-radius:var(--radius);border:1px solid var(--border);padding:1.1rem;margin-bottom:.7rem;background:var(--bg2);}
+.card.gold{background:var(--gold-bg);border-color:var(--gold-border);}
+.card.purple{background:var(--accent-bg);border-color:var(--accent-border);}
+.card.teal{background:var(--teal-bg);border-color:var(--teal-border);}
+.card.lyrics-card{background:rgba(124,107,255,0.08);border-color:var(--accent-border);}
+.clabel{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);margin-bottom:.6rem;}
+.clabel.y{color:var(--gold);opacity:.8}.clabel.p{color:var(--accent2);opacity:.8}.clabel.t{color:var(--teal);opacity:.8}
+.key-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.key-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:600;color:var(--gold);}
+.chord-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;}
+.dbadge{font-family:'DM Mono',monospace;font-size:9px;padding:3px 9px;border-radius:20px;}
+.dbadge.d1{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.dbadge.d2{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-border);}
+.dbadge.d3{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);}
+.chord-val{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--text);word-break:break-all;}
+.chord-roman{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-top:3px;margin-bottom:3px;word-break:break-all;}
+.chord-desc{font-size:11px;color:var(--text3);margin-top:3px;}
+.part-chips-disp{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.6rem;}
+.part-chip-disp{font-size:12px;padding:5px 13px;border-radius:20px;background:rgba(124,107,255,.15);color:var(--accent2);border:1px solid var(--accent-border);}
+.part-desc-disp{font-size:12px;color:var(--text2);}
+.ctext{font-size:12px;color:var(--text);line-height:1.7;}
+.ctext2{font-size:12px;color:var(--text2);font-style:italic;}
+ 
+/* ── Style field ── */
+.field-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.6rem;gap:8px;}
+.fname{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);}
+.field-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.char-count{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);}
+.char-count.warn{color:var(--orange)}.char-count.over{color:var(--red)}
+.fval{font-family:'DM Mono',monospace;font-size:13px;color:var(--text);background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.85rem 1rem;white-space:pre-line;line-height:1.8;outline:none;min-height:48px;word-break:break-word;-webkit-user-select:text;user-select:text;}
+.fval[contenteditable=true]:focus{border-color:var(--accent-border);background:var(--bg2);}
+.fval[contenteditable=true]:empty::before{content:attr(data-placeholder);color:var(--text3);}
+.edit-hint{font-size:10px;color:var(--text3);margin-top:4px;font-family:'DM Mono',monospace;}
+ 
+/* ── Copy buttons ── */
+.btn-copy-big{width:100%;min-height:52px;font-size:15px;font-weight:500;cursor:pointer;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-family:'Noto Sans JP',sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;margin-top:.6rem;display:flex;align-items:center;justify-content:center;gap:.4rem;transition:background .12s,color .12s,border-color .12s;}
+.btn-copy-big:active{background:var(--bg4);}
+.btn-copy-big.copied{background:var(--teal-bg);color:var(--teal);border-color:var(--teal-border);}
+.btn-copy-sm{font-family:'DM Mono',monospace;font-size:11px;padding:9px 14px;min-height:36px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;}
+.btn-copy-sm:active{background:var(--bg4);}
+.btn-copy-sm.copied{background:var(--teal-bg);color:var(--teal);border-color:var(--teal-border);}
+ 
+/* ── Vocal badge ── */
+.vocal-badge{display:inline-flex;align-items:center;font-size:13px;font-weight:500;font-family:'Noto Sans JP',sans-serif;padding:8px 14px;border-radius:var(--radius-sm);gap:4px;}
+.vocal-badge.has-vocal{background:rgba(124,107,255,0.15);color:var(--accent2);border:1px solid var(--accent-border);}
+.vocal-badge.no-vocal{background:rgba(62,201,167,0.1);color:var(--teal);border:1px solid var(--teal-border);}
+ 
+/* ── Lyrics ── */
+.lyrics-text{font-family:'Noto Sans JP',sans-serif;font-size:13px;color:var(--text);line-height:2.1;white-space:pre-line;word-break:break-word;margin-bottom:.75rem;}
+.lyrics-loading{display:flex;align-items:center;gap:.5rem;font-family:'DM Mono',monospace;font-size:11px;color:var(--accent2);padding:.25rem 0;}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--accent2);animation:pulse 1.2s infinite;}
+.ldot:nth-child(2){animation-delay:.2s}.ldot:nth-child(3){animation-delay:.4s}
+.lyrics-error{font-size:12px;color:var(--red);font-family:'DM Mono',monospace;}
+ 
+.hint{font-size:12px;color:var(--text3);text-align:center;margin-top:1.5rem;font-family:'DM Mono',monospace;letter-spacing:.05em;}
+ 
+/* ── Bottom Bar ── */
+.bottom-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:linear-gradient(to top,var(--bg) 75%,transparent);padding:.75rem 1rem calc(.75rem + var(--safe-bottom));display:flex;gap:.5rem;align-items:center;z-index:50;}
+.btn-generate{flex:1;min-height:56px;font-size:17px;font-weight:500;font-family:'Syne',sans-serif;cursor:pointer;border-radius:var(--radius);border:1px solid var(--accent-border);background:var(--accent-bg);color:var(--accent2);transition:background .15s;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.btn-generate:active:not(:disabled){background:rgba(124,107,255,.28);}
+.btn-generate:disabled{opacity:.45;cursor:not-allowed;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Suno × 鍵盤</div>
+  <div class="title">即興の余白</div>
+  <div class="subtitle">弾ける隙間のある伴奏をSunoに作らせるプロンプト生成器</div>
+ 
+  <!-- モード切替 -->
+  <div class="mode-row">
+    <button class="mode-btn active" id="modeRand" onclick="setMode('rand')">🎲 ランダム</button>
+    <button class="mode-btn" id="modeSel"  onclick="setMode('sel')">🎛 選んで生成</button>
+  </div>
+ 
+  <!-- 選択パネル（手動モード） -->
+  <div class="sel-panel" id="selPanel" style="display:none">
+ 
+    <!-- パートプリセット（最上部・一番使う） -->
+    <div class="sel-section">
+      <div class="sel-label" style="color:var(--teal)">
+        <span class="dot teal" id="dot-part"></span>
+        🎹 パート構成
+      </div>
+      <div class="chips" id="partPresets"></div>
+    </div>
+ 
+    <div class="sel-section">
+      <div class="sel-label"><span class="dot" id="dot-vocal"></span>ボーカル<button class="sel-clear" onclick="clearSel('vocal')">✕</button></div>
+      <div class="chips" id="cv"></div>
+    </div>
+ 
+    <div class="sel-section">
+      <div class="sel-label"><span class="dot" id="dot-genre"></span>ジャンル<button class="sel-clear" onclick="clearSel('genre')">✕</button></div>
+      <div class="chips" id="cg"></div>
+    </div>
+ 
+    <div class="sel-section">
+      <div class="sel-label"><span class="dot" id="dot-mood"></span>ムード<button class="sel-clear" onclick="clearSel('mood')">✕</button></div>
+      <div class="chips" id="cm"></div>
+    </div>
+ 
+    <div class="sel-section">
+      <div class="sel-label"><span class="dot" id="dot-key"></span>キー<button class="sel-clear" onclick="clearSel('key')">✕</button></div>
+      <div class="chips" id="ck"></div>
+    </div>
+ 
+    <div class="sel-section">
+      <div class="sel-label"><span class="dot" id="dot-scale"></span>メジャー / マイナー<button class="sel-clear" onclick="clearSel('scale')">✕</button></div>
+      <div class="chips" id="cmode"></div>
+    </div>
+ 
+    <div class="sel-section">
+      <div class="sel-label"><span class="dot" id="dot-diff"></span>コード難易度<button class="sel-clear" onclick="clearSel('diff')">✕</button></div>
+      <div class="chips" id="cd"></div>
+    </div>
+ 
+    <div class="sel-section">
+      <div class="sel-label"><span class="dot" id="dot-arr"></span>編曲タイプ<button class="sel-clear" onclick="clearSel('arr')">✕</button></div>
+      <div class="chips" id="carr"></div>
+    </div>
+ 
+    <!-- 歌詞オプション（ボーカルありの場合に有効） -->
+    <div class="sel-section" style="border-top:1px solid var(--border);padding-top:1rem;margin-top:.25rem;">
+      <div class="sel-label" style="color:var(--accent2);margin-bottom:.75rem;">
+        <span class="dot" id="dot-lyrics" style="background:var(--text3);"></span>
+        🎤 歌詞オプション
+        <span style="font-size:9px;color:var(--text3);margin-left:4px;letter-spacing:0;font-family:'Noto Sans JP',sans-serif;">（ボーカルあり時に適用）</span>
+      </div>
+      <div style="margin-bottom:.75rem;">
+        <div class="f-label" style="margin-bottom:.4rem;">言語</div>
+        <div class="chips" id="cl-lang"></div>
+      </div>
+      <div style="margin-bottom:.75rem;">
+        <div class="f-label" style="margin-bottom:.4rem;">構成</div>
+        <div class="chips" id="cl-struct"></div>
+      </div>
+      <div>
+        <div class="f-label" style="margin-bottom:.4rem;">テーマ</div>
+        <div class="chips" id="cl-theme"></div>
+      </div>
+    </div>
+ 
+  </div>
+ 
+  <!-- 履歴タブ -->
+  <div id="historyArea" style="display:none">
+    <div class="history-tabs" id="historyTabs"></div>
+  </div>
+ 
+  <div id="result"></div>
+  <div class="hint" id="hint">— ボタンを押してプロンプトを生成 —</div>
+</div>
+ 
+<!-- 下部固定バー -->
+<div class="bottom-bar">
+  <button class="btn-generate" id="genBtn" onclick="generate()">✦ 生成する</button>
+</div>
+ 
+<script>
+/* ===================== DATA ===================== */
+const GENRES=["J-pop","City Pop","Jazz","Bossa Nova","Neo-soul","Funk","Indie folk","Ambient","Lo-fi","Blues","R&B","Soft rock","Orchestral","Cinematic","Post-rock","Electronic","Synthwave","Gospel","Latin","Fusion","Reggae","Soul"];
+const MOODS=["切ない・エモ","穏やか・癒し","ノスタルジック","夜・静寂","明るい・爽やか","クール・余裕","深い・内省的","壮大・ドラマチック","疾走感・興奮","神秘的・幻想的","力強い・熱い","ゆるい・グルーヴ"];
+const ARRS=[
+  {label:"バッキングのみ",    desc:"リズム隊と弦だけ、鍵盤の席が丸ごと空いてる",      prompt:"no piano, no keyboard, no lead melody, rhythm section only, bass, drums, strings, sparse"},
+  {label:"薄いオーケストラ",  desc:"弦とブラスが薄く鳴り、鍵盤が主役になれる",        prompt:"no piano, no keyboard, light strings, subtle brass, minimal melody, room for keyboard"},
+  {label:"グルーヴ系",        desc:"ベースとリズムが主役、鍵盤が自由に動ける",          prompt:"no piano, no keyboard, funky bass, drums, percussion, groove, sparse melody, space for keyboard"},
+  {label:"シネマティック",    desc:"壮大な雰囲気だがメロディが薄く鍵盤が映える",        prompt:"no piano, no keyboard, cinematic, light strings, ambient pads, no lead melody, space for keyboard improvisation"},
+  {label:"アコースティック",  desc:"ギターとリズムだけのシンプルな伴奏",                prompt:"no piano, no keyboard, acoustic guitar, bass, light drums, minimal, room for keyboard"},
+  {label:"エレクトロニック",  desc:"シンセパッドとビートが土台、鍵盤が乗せやすい",      prompt:"no piano, no keyboard, synth pads, electronic drums, bass, ambient, space for live keyboard"},
+  {label:"ジャズコンボ",      desc:"ベースとドラムだけのジャズセット",                  prompt:"no piano, no keyboard, jazz, upright bass, brushed drums, no melody, open space for keyboard"},
+  {label:"ロック系",          desc:"ギターとリズム隊で鍵盤のソロスペースあり",          prompt:"no piano, no keyboard, electric guitar, bass, drums, rock, space for keyboard solo"},
+];
+const VOCALS=[
+  {label:"ボーカルなし",  prompt:"instrumental, no vocals",                     hasVocal:false},
+  {label:"女性ボーカル",  prompt:"female vocals, melodic, expressive",           hasVocal:true},
+  {label:"男性ボーカル",  prompt:"male vocals, melodic, soulful",                hasVocal:true},
+  {label:"コーラス",      prompt:"choir vocals, harmonies, background vocals",   hasVocal:true},
+  {label:"ハミング",      prompt:"humming, wordless vocals, subtle voice",       hasVocal:true},
+];
+const TEMPOS=["slow, 58BPM","relaxed, 70BPM","moderate, 84BPM","mid-tempo, 96BPM","groove, 108BPM","uptempo, 125BPM"];
+const STRUCTURES=["最初から最後までキーボードが入れる隙間がある","イントロとアウトロは伴奏のみ、中盤も薄いアレンジ","コード進行が主体で、キーボードソロのスペースがある","Aメロは薄く、サビで少し厚くなるが鍵盤の席は常にある","ループ感のある伴奏で、どこからでも鍵盤が入れる","前半はミニマル、後半でキーボードが主役になれる展開"];
+const REFS=["Bill Evans が即興できるようなバッキング","Herbie Hancock 風のフュージョン伴奏","Norah Jones が乗せやすいシンプルな伴奏","上原ひろみが弾き倒せるような土台","久石譲のピアノが映えるオーケストラ伴奏","山下達郎のシティポップ風バッキング","Stevie Wonder 風のグルーヴ伴奏","Ryuichi Sakamoto 風のアンビエント伴奏","Carole King 風のソフトな伴奏","Ray Charles 風のソウルフルな伴奏"];
+const KEYS=["C","D","E","F","G","A","B","C#","Eb","F#","Ab","Bb"];
+const MODEDATA=[{label:"メジャー",suffix:" major"},{label:"マイナー",suffix:" minor"}];
+const CHORDS=[
+  {label:"シンプル",            d:1,chords:"I - IV - V - I",                                  desc:"基本的な進行、弾きやすい"},
+  {label:"ポップ定番",          d:1,chords:"I - V - vi - IV",                                 desc:"J-popでよく使われる王道進行"},
+  {label:"カノン進行",          d:1,chords:"I - V - vi - iii - IV - I - IV - V",              desc:"カノンコード、安定感あり"},
+  {label:"ブルース",            d:2,chords:"I7 - IV7 - I7 - V7 - IV7 - I7",                  desc:"12小節ブルース"},
+  {label:"ジャズII-V-I",        d:2,chords:"IIm7 - V7 - Imaj7",                              desc:"ジャズの基本進行"},
+  {label:"裏コード",            d:3,chords:"Imaj7 - bVII7 - IVmaj7 - bVII7",                 desc:"サブドミナントマイナー系"},
+  {label:"モーダルインターチェンジ",d:3,chords:"Imaj7 - bVIImaj7 - IVm7 - Imaj7",            desc:"借用和音を使った幻想的な進行"},
+  {label:"オルタード系",        d:3,chords:"IIm7b5 - V7alt - Imaj7",                          desc:"テンションたっぷりのジャズ進行"},
+  {label:"クロマティック",      d:3,chords:"Imaj7 - #Idim7 - IIm7 - #IIdim7 - IIIm7",        desc:"半音で上行するスムース"},
+  {label:"ペダルポイント",      d:2,chords:"I/I - IV/I - V/I - I/I",                          desc:"低音が固定されたまま和音が変わる"},
+];
+const DL={1:"易",2:"中",3:"難"};
+const STYLE_LIMIT=120;
+ 
+/* パートプリセット */
+const PART_PRESETS=[
+  {id:"full",
+   label:"どこでも弾く",
+   desc:"全体通じて鍵盤が自由に入れる。メロディもソロも全部OK",
+   parts:["メロディ全域","ソロセクション"],
+   arrHint:null,
+   styleExtra:"keyboard plays throughout, full performance, no restrictions"},
+  {id:"keys_space",
+   label:"隙間に入る",
+   desc:"ベース・リズムが主体で、鍵盤がコンピングやソロで入れる余白あり",
+   parts:["ソロセクション（8〜16小節）","コンピング"],
+   arrHint:["バッキングのみ","グルーヴ系","ジャズコンボ"],
+   styleExtra:"space for keyboard, no lead melody, keyboard can comp freely and solo"},
+  {id:"piano_room",
+   label:"ピアノが主役",
+   desc:"バッキングは薄く、ピアノ・鍵盤がメロディを担う編曲",
+   parts:["メロディ","コンピング","フィル"],
+   arrHint:["薄いオーケストラ","アコースティック","シネマティック"],
+   styleExtra:"room for piano, minimal backing, piano-friendly arrangement, space for piano melody"},
+  {id:"solo",
+   label:"ソロだけ",
+   desc:"中盤に鍵盤ソロ専用の8〜16小節。他は普通の伴奏",
+   parts:["ソロセクション（8〜16小節）"],
+   arrHint:["ロック系","グルーヴ系","ジャズコンボ"],
+   styleExtra:"keyboard solo section 8-16 bars, open improvisation, spotlight on keyboard"},
+  {id:"improv",
+   label:"全部即興",
+   desc:"コード進行のみ。どこからでも入れる完全アドリブ仕様",
+   parts:["アドリブ全域"],
+   arrHint:["バッキングのみ","ジャズコンボ"],
+   styleExtra:"full improvisation allowed, chord progression only, no fixed melody at all"},
+];
+ 
+/* ランダムオープンパーツ（プリセットなし時） */
+const OPEN_PARTS_LIST=[
+  {parts:["メロディ全域","ソロセクション"],    desc:"曲全体でメロディが空いている。自由にテーマを演奏できる"},
+  {parts:["イントロ","アウトロ","間奏"],        desc:"つなぎの部分が全部空き。曲の入り口と出口を作れる"},
+  {parts:["ソロセクション（8〜16小節）"],       desc:"中盤にキーボードソロ専用のスペースがある"},
+  {parts:["カウンターメロディ"],               desc:"ボーカルやメインの裏で動くラインが空いている"},
+  {parts:["コンピング","フィル"],              desc:"コード弾きとフィルインが自由。バッキング担当として入れる"},
+  {parts:["メロディ","コンピング"],            desc:"テーマとバッキング両方が空いている欲張り構成"},
+  {parts:["アドリブ全域"],                     desc:"コード進行だけあって、全部即興でOK"},
+];
+ 
+/* ===================== STATE ===================== */
+let currentMode='rand';
+// SEL: null = ランダム、値があれば確定
+let SEL={vocal:null,genre:null,mood:null,key:null,scale:null,diff:null,arr:null};
+let selectedPart=null; // part preset id or null
+// 歌詞設定
+let LSEL={lang:null,struct:null,theme:null};
+let history=[],currentIdx=0;
+ 
+/* 歌詞オプションデータ */
+const LYRIC_LANGS=[
+  {id:'ja',   label:'日本語'},
+  {id:'en',   label:'English'},
+  {id:'mix',  label:'J-pop混合'},
+  {id:'roma', label:'ローマ字'},
+];
+const LYRIC_STRUCTS=[
+  {id:'vs_ch',    label:'V-C-V-C',    tags:'[Verse]\n（4行）\n\n[Chorus]\n（4行）\n\n[Verse 2]\n（4行）\n\n[Chorus]\n（4行）'},
+  {id:'vs_ch_br', label:'V-C-B-C',    tags:'[Verse]\n（4行）\n\n[Chorus]\n（4行）\n\n[Bridge]\n（4行）\n\n[Chorus]\n（4行）'},
+  {id:'vs_only',  label:'Verse×3',    tags:'[Verse]\n（4行）\n\n[Verse 2]\n（4行）\n\n[Verse 3]\n（4行）'},
+  {id:'intro_vs', label:'Intro+V-C',  tags:'[Intro]\n（2行）\n\n[Verse]\n（4行）\n\n[Chorus]\n（4行）\n\n[Outro]\n（2行）'},
+];
+const LYRIC_THEMES=[
+  '夜と孤独','記憶と別れ','旅と自由','都市の風景','愛と喪失',
+  '夢と現実','季節の移ろい','希望と再生','静寂と内省','エネルギーと疾走',
+];
+ 
+/* ===================== UTILS ===================== */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>{if(typeof s!=='string')return'';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+const CM=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+function keyIndex(r){return({C:0,'C#':1,Db:1,D:2,Eb:3,E:4,F:5,'F#':6,G:7,Ab:8,A:9,Bb:10,B:11})[r]??0;}
+function resolveChord(token,ri){
+  // 大文字・小文字両対応。小文字ローマ数字(vi,iii等)は自動的にマイナーコード
+  const m=token.match(/^(b|#)?([IViv]+)(m7b5|m7|maj7|7|m|dim7|alt|b5)?(\/.+)?$/);
+  if(!m)return token;
+  const acc=m[1]||'',romanRaw=m[2],qual=m[3]||'',bass=m[4]||'';
+  const isLower=romanRaw===romanRaw.toLowerCase()&&romanRaw!==romanRaw.toUpperCase();
+  const roman=romanRaw.toUpperCase();
+  const rm={I:0,II:2,III:4,IV:5,V:7,VI:9,VII:11};
+  const s=rm[roman];if(s===undefined)return token;
+  const idx=(ri+s+(acc==='b'?-1:acc==='#'?1:0)+12)%12;
+  // 小文字ならマイナー、大文字ならメジャー（qualで上書き可）
+  const forceMinor=isLower&&!qual;
+  const isMinor=forceMinor||(qual==='m7'||qual==='m'||qual==='m7b5');
+  const n=isMinor?CM[idx]+'m':CM[idx];
+  const sf=qual==='maj7'?'maj7':qual==='7'?'7':qual==='m7'?'m7':qual==='dim7'?'dim7':qual==='alt'?'7alt':qual==='m7b5'?'m7b5':qual==='b5'?'m7b5':qual==='m'?'m':'';
+  let bs='';if(bass){const br=rm[bass.replace('/','').toUpperCase()];if(br!==undefined)bs='/'+CM[(ri+br+12)%12];}
+  return n+sf+bs;
+}
+function toRealChords(s,r){const ri=keyIndex(r);return s.split(/\s*-\s*/).map(t=>resolveChord(t.trim(),ri)).join(' - ');}
+function updateCharCount(el,countEl){const len=el.innerText.replace(/\n/g,' ').trim().length;countEl.textContent=len+'/'+STYLE_LIMIT;countEl.className='char-count'+(len>STYLE_LIMIT?' over':len>STYLE_LIMIT*0.85?' warn':'');}
+ 
+/* ===================== MODE ===================== */
+function setMode(m){
+  currentMode=m;
+  document.getElementById('modeRand').classList.toggle('active',m==='rand');
+  document.getElementById('modeSel').classList.toggle('active',m==='sel');
+  document.getElementById('selPanel').style.display=m==='sel'?'block':'none';
+}
+ 
+/* ===================== CHIPS ===================== */
+function initChips(){
+  buildChip('cv',VOCALS,'vocal','label');
+  buildChip('cg',GENRES,'genre',null);
+  buildChip('cm',MOODS,'mood',null);
+  buildChip('ck',KEYS,'key',null);
+  buildChip('cmode',MODEDATA,'scale','label');
+  buildDiff();
+  buildArr();
+  buildPartChips();
+  buildLyricsChips();
+  updateDots();
+}
+function buildChip(id,items,fk,lk){
+  document.getElementById(id).innerHTML=items.map(item=>{
+    const label=lk?item[lk]:item;
+    const on=SEL[fk]===String(label);
+    return `<button class="chip${on?' on':''}" onclick="pickOne('${fk}','${esc(String(label))}')">${esc(String(label))}</button>`;
+  }).join('');
+}
+function buildDiff(){
+  document.getElementById('cd').innerHTML=[1,2,3].map(v=>{
+    const on=SEL.diff===String(v);
+    return `<button class="chip d${v}${on?' on':''}" onclick="pickOne('diff','${v}')">${DL[v]} (${v})</button>`;
+  }).join('');
+}
+function buildArr(){
+  document.getElementById('carr').innerHTML=ARRS.map(a=>{
+    const on=SEL.arr===a.label;
+    return `<button class="chip${on?' on':''}" onclick="pickOne('arr','${esc(a.label)}')">${esc(a.label)}</button>`;
+  }).join('');
+}
+function buildPartChips(){
+  document.getElementById('partPresets').innerHTML=PART_PRESETS.map(p=>{
+    const on=selectedPart===p.id;
+    return `<button class="part-chip-btn${on?' on':''}" onclick="pickPart('${p.id}')" title="${esc(p.desc)}">${esc(p.label)}</button>`;
+  }).join('');
+}
+function buildLyricsChips(){
+  const ll=document.getElementById('cl-lang');
+  const ls=document.getElementById('cl-struct');
+  const lt=document.getElementById('cl-theme');
+  if(ll) ll.innerHTML=LYRIC_LANGS.map(x=>`<button class="chip${LSEL.lang===x.id?' on':''}" onclick="pickLyrics('lang','${x.id}')">${esc(x.label)}</button>`).join('');
+  if(ls) ls.innerHTML=LYRIC_STRUCTS.map(x=>`<button class="chip${LSEL.struct===x.id?' on':''}" onclick="pickLyrics('struct','${x.id}')">${esc(x.label)}</button>`).join('');
+  if(lt) lt.innerHTML=LYRIC_THEMES.map(x=>`<button class="chip${LSEL.theme===x?' on':''}" onclick="pickLyrics('theme','${esc(x)}')">${esc(x)}</button>`).join('');
+}
+function pickLyrics(k,v){LSEL[k]=LSEL[k]===v?null:v;buildLyricsChips();updateDots();}
+function pickOne(fk,val){SEL[fk]=SEL[fk]===val?null:val;initChips();}
+function pickPart(id){selectedPart=selectedPart===id?null:id;buildPartChips();updateDots();}
+function clearSel(fk){SEL[fk]=null;initChips();}
+function updateDots(){
+  ['vocal','genre','mood','key','scale','diff','arr'].forEach(k=>{
+    const el=document.getElementById('dot-'+k);
+    if(el) el.classList.toggle('set',SEL[k]!==null);
+  });
+  const dp=document.getElementById('dot-part');
+  if(dp){dp.classList.toggle('set',selectedPart!==null);}
+  const dl=document.getElementById('dot-lyrics');
+  if(dl){dl.classList.toggle('set',Object.values(LSEL).some(v=>v!==null));}
+}
+ 
+/* ===================== COPY ===================== */
+function copyText(text,btnId){
+  const btn=document.getElementById(btnId);if(!btn)return;
+  const orig=btn.innerHTML;
+  const doIt=()=>{btn.innerHTML='✓ コピーしました';btn.classList.add('copied');setTimeout(()=>{btn.innerHTML=orig;btn.classList.remove('copied');},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(doIt).catch(()=>{fbCopy(text);doIt();});}
+  else{fbCopy(text);doIt();}
+}
+function fbCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);}
+ 
+/* ===================== HISTORY ===================== */
+function renderHistoryTabs(){
+  const area=document.getElementById('historyArea'),tabs=document.getElementById('historyTabs');
+  if(!history.length){area.style.display='none';return;}
+  area.style.display='block';
+  tabs.innerHTML=history.map((h,i)=>`<button class="h-tab${i===currentIdx?' active':''}" onclick="switchHistory(${i})">${i===0?'🔴 ':''} #${history.length-i} ${h.genre}/${h.keyStr}</button>`).join('');
+}
+function switchHistory(idx){currentIdx=idx;renderHistoryTabs();renderResult(history[idx]);}
+ 
+/* ===================== SKELETON ===================== */
+function showSkeleton(){
+  document.getElementById('result').innerHTML=`
+    <div class="skeleton"><div class="skel-line short"></div><div class="skel-line mid"></div></div>
+    <div class="skeleton"><div class="skel-line short tall"></div><div class="skel-line full"></div><div class="skel-line mid"></div></div>
+    <div class="skeleton"><div class="skel-line short"></div><div class="skel-line full"></div><div class="skel-line full"></div></div>
+    <div class="skeleton" style="height:72px"><div class="skel-line short"></div><div class="skel-line full"></div><div class="skel-line full"></div></div>
+    <div class="skeleton"><div class="skel-line short"></div><div class="skel-line full"></div></div>`;
+}
+ 
+/* ===================== LYRICS GENERATOR (local, no API) ===================== */
+ 
+// ムード別フレーズバンク
+const LYRIC_BANK={
+  "切ない・エモ":{
+    verse:[
+      ["街灯がにじむ雨の夜","誰も知らない角を曲がる","声をかける人もいなくて","静かに時間が流れていく"],
+      ["冷たい窓に息を吹きかけて","消えていく文字を見ていた","言えなかった言葉がまだ","胸のどこかに残っている"],
+      ["古いアルバムをめくるたび","あの夏の光がよみがえる","もう戻れないとわかってても","手放せない気がしてしまう"],
+      ["駅のホームで立ち止まって","どこへ行けばいいかわからない","人波に流されるまま","また同じ夜が来る"],
+    ],
+    chorus:[
+      ["ひとりでいい、そう思いたい","でも胸の奥が揺れている","夜に溶けていく影みたいに","消えない寂しさを抱えたまま"],
+      ["忘れたいのに忘れられない","あなたの声が耳に残る","こんなに遠くなったのに","まだ同じ夢を見ている"],
+      ["泣かないって決めたはずなのに","また雨が降り出した","あの日のままの君を想って","空を見上げるしかない"],
+    ],
+    bridge:[
+      ["時間が全部流してくれると","信じていた頃もあった","でも消えないものがある","それが愛だったから"],
+    ],
+  },
+  "穏やか・癒し":{
+    verse:[
+      ["朝の光がカーテン越しに","やわらかく差し込んでくる","コーヒーの香りが広がって","今日もゆっくり始まっていく"],
+      ["川のほとりを歩いていると","風が髪をそっとなでた","何も考えなくていい時間","それだけで十分だと思う"],
+      ["窓を開ければ鳥の声","遠くで子供が笑っている","特別じゃない一日が","一番大切なことを教えてくれる"],
+    ],
+    chorus:[
+      ["このままでいい、このままで","急がなくてもどこかへ行ける","あなたがそこにいるだけで","世界はあたたかく回っている"],
+      ["深呼吸して空を見上げて","小さな幸せを集めていこう","どんな日もやがて過ぎていく","今この瞬間を大切に"],
+    ],
+    bridge:[
+      ["難しいことは後でいい","今は風と一緒にいよう","それだけでいい、それだけで"],
+    ],
+  },
+  "ノスタルジック":{
+    verse:[
+      ["あの頃の歌が聞こえてきた","自転車で走った坂道","制服のままの君の笑顔","まだ鮮やかに浮かんでくる"],
+      ["夕暮れの公園で集まって","何もしないで時間を使った","それが贅沢だと知らないまま","あの夏は終わっていった"],
+      ["古い町並みを歩いていると","どこかで会ったような気がする","変わらないものと変わるもの","時間は不思議なものだから"],
+    ],
+    chorus:[
+      ["戻れないからこそ輝いて","あの日々は光になった","心のアルバムをめくるたび","また会えるような気がしてくる"],
+      ["懐かしいってこういうことだ","痛くて、でもあたたかくて","遠くなったほど大切で","忘れたくないと思う"],
+    ],
+    bridge:[
+      ["時間は戻らないけれど","あの感触だけは残っている","それで十分、十分なんだ"],
+    ],
+  },
+  "夜・静寂":{
+    verse:[
+      ["街が眠りにつく頃","窓の外は静かになった","遠くのサイレンが消えて","自分の鼓動だけが聞こえる"],
+      ["深夜の台所に座って","冷めたコーヒーを飲んでいる","誰にも言えないことがある","それでも朝はやってくる"],
+      ["月が雲に隠れていく","今夜は特別静かだ","言葉が必要ない時間に","本当のことが見えてくる"],
+    ],
+    chorus:[
+      ["夜だけが知っている","昼間の顔の裏側を","誰もいない空間で","やっと素直になれる気がする"],
+      ["静寂の中に答えがある","騒がしい日々の向こうに","夜の深さに飛び込んで","自分を見つけていく"],
+    ],
+    bridge:[
+      ["夜が明ける前の一瞬","何もかもが止まっている","この感覚だけが本物だ"],
+    ],
+  },
+  "明るい・爽やか":{
+    verse:[
+      ["朝起きたら空が青くて","なんだか走り出したくなった","特別な理由なんてないけど","今日はきっといい日になる"],
+      ["踏み出してみれば怖くない","最初の一歩だけが難しい","風を切って前に進めば","見えてくる景色がある"],
+      ["窓を開ければ夏の風","どこかへ連れて行かれそう","地図も持たずに出かけよう","冒険はいつも突然に"],
+    ],
+    chorus:[
+      ["行こう、迷わないで行こう","道は続いているから","転んでもまた立ち上がれる","それが生きているってこと"],
+      ["笑えば世界が変わって見える","難しく考えなくていい","今日という日は一度きり","全力で楽しんでいこう"],
+    ],
+    bridge:[
+      ["ひとつひとつ積み上げていけば","いつか山の頂に立てる","信じることをやめないで"],
+    ],
+  },
+  "クール・余裕":{
+    verse:[
+      ["余計なことは言わなくていい","目で語れることがあるから","静かに立っているだけで","伝わるものが確かにある"],
+      ["急ぐことに意味はない","流れに乗るのも技術だ","力を抜いたその瞬間","本当の強さが出てくる"],
+      ["雑音は気にしなくていい","自分の軸さえあれば","どんな嵐も通り過ぎる","それだけのことだ"],
+    ],
+    chorus:[
+      ["揺れない心がここにある","何があっても変わらない","静かな炎を燃やしながら","自分の道を歩いていく"],
+      ["かっこいいってそういうことだ","騒がず、ぶれず、ただ在る","余裕は鍛えて作るもの","それが本物のスタイル"],
+    ],
+    bridge:[
+      ["言葉より行動で示せ","それだけがリアルだから","ただ前を見ていれば"],
+    ],
+  },
+  "深い・内省的":{
+    verse:[
+      ["自分のことが分からなくなる","時が時々やってくる","鏡を見ても映らないものが","確かにそこにある気がして"],
+      ["正しいことと好きなことが","いつも一致するわけじゃない","それでも選び続けていく","それが人生というものだから"],
+      ["傷ついたことを糧にして","少しずつ強くなっていく","弱さを知っているからこそ","人の痛みが分かるんだ"],
+    ],
+    chorus:[
+      ["答えはまだ見つからなくても","問い続けることが大切で","迷うことさえも成長だと","今はそう思えるようになった"],
+      ["深く潜れば潜るほど","光は遠くなるけれど","底に触れた者だけが","本当の浮力を知っている"],
+    ],
+    bridge:[
+      ["完璧じゃなくていい","それが人間だから","不完全さが美しい"],
+    ],
+  },
+  "壮大・ドラマチック":{
+    verse:[
+      ["地平線の向こうへ向かって","止まることなく走り続ける","誰かのために生きることが","こんなにも力をくれる"],
+      ["嵐の夜を越えてきたから","今この朝がまぶしく見える","失ったものを数えるより","残ったものを信じていく"],
+      ["歴史は繰り返すというけれど","それでも新しい夜明けはある","諦めた人の数だけ","続けた誰かが夢を叶える"],
+    ],
+    chorus:[
+      ["立ち上がれ、何度でも","折れた翼でも空は飛べる","限界なんてないと証明しよう","この命が続く限り"],
+      ["叫べ、心の底から","誰かに届くまで叫べ","奇跡は待つものじゃなくて","自分で起こすものだから"],
+    ],
+    bridge:[
+      ["一人じゃないと気づいた時","無限の力が湧いてきた","共に行こう、この先へ"],
+    ],
+  },
+  "疾走感・興奮":{
+    verse:[
+      ["レッドライン振り切って","ギアを上げていく","後ろは見なくていい","前だけ見ていれば"],
+      ["心拍数が上がっていく","体の芯から燃えてくる","この感覚を止められない","もっと速く、もっと高く"],
+      ["夜の首都高をぶっ飛ばして","風になって消えていく","ルールなんて後回しだ","今この瞬間が全て"],
+    ],
+    chorus:[
+      ["加速しろ、躊躇うな","ゴールは見えている","全部賭けて飛び込め","後悔は後でしろ"],
+      ["燃え尽きるまで走れ","それが俺たちのやり方","火花を散らして進め","限界超えた先にある"],
+    ],
+    bridge:[
+      ["止まったら負けだ","動き続けることが全て","さあ、もう一度"],
+    ],
+  },
+  "神秘的・幻想的":{
+    verse:[
+      ["夢と現実の境目で","不思議な光が見えた","名前のない色をした","その輝きに手を伸ばす"],
+      ["古い森の奥深く","時間が止まっている場所","そこだけ別の世界があって","星が地上に降りている"],
+      ["月の裏側には何がある","誰も知らない秘密がある","言葉にならない感覚が","時々体を通り抜ける"],
+    ],
+    chorus:[
+      ["見えないものを信じている","それが私の地図だから","星の言葉を聞きながら","どこまでも旅を続ける"],
+      ["幻かもしれないけれど","確かに感じたものがある","現実より真実に近い","そんな夜が時々来る"],
+    ],
+    bridge:[
+      ["目を閉じれば見えてくる","心の奥にある宇宙が","そこに答えがある"],
+    ],
+  },
+  "力強い・熱い":{
+    verse:[
+      ["折れない心を持っていれば","どんな壁も超えられる","諦めるな、まだ終わってない","立ち上がれ、今すぐに"],
+      ["血が滾る感覚がたまらない","生きているって実感できる","この熱を絶やさないで","燃え続けることが使命だ"],
+      ["弱音を吐いてる暇はない","時間は待ってくれないから","今できることを全力で","それだけが道を開く"],
+    ],
+    chorus:[
+      ["熱く燃えろ、魂まで","冷めることを知らない炎","誰にも消せない光で","この世界を照らしていく"],
+      ["叩かれても立ち上がれ","それが戦士の証だから","傷の数だけ強くなって","必ず夢をつかみとる"],
+    ],
+    bridge:[
+      ["限界を決めるのは自分だ","信じれば越えられる","さあ、行け"],
+    ],
+  },
+  "ゆるい・グルーヴ":{
+    verse:[
+      ["特に急ぐこともないし","のんびり行けばいいかな","今日くらいはゆっくりと","風に吹かれていたい"],
+      ["ソファで丸まりながら","音楽流して天井見てる","こんな時間があるから","また頑張れるんだと思う"],
+      ["難しいことは後回しで","今はこの瞬間だけ","グルーヴに身を任せて","揺れていれば大丈夫"],
+    ],
+    chorus:[
+      ["ゆらゆら揺れていこう","力を抜いて踊ろうよ","難しく考えないで","ただ気持ちよければいい"],
+      ["どうせなら楽しもう","一度しかない今日を","笑いながら進めば","それでもう十分さ"],
+    ],
+    bridge:[
+      ["肩の力を抜いて","深呼吸して微笑んで","それだけでいい"],
+    ],
+  },
+};
+ 
+// 英語フレーズバンク
+const LYRIC_BANK_EN={
+  verse:[
+    ["Walking down an empty street","The city lights are fading out","I hear the sound of distant trains","And wonder what this life's about"],
+    ["Waking up to morning light","The day is fresh, the world is new","I take a breath and close my eyes","And think of what I want to do"],
+    ["In the silence of the night","When all the noise has gone away","I find the things I need to feel","The words I never got to say"],
+    ["The seasons change and so do we","But some things stay the same somehow","I hold onto the memories","And try to just be here right now"],
+  ],
+  chorus:[
+    ["We carry on, we carry on","Through every storm and every dawn","No matter where the road may lead","We find the strength that we all need"],
+    ["Let it go, just let it flow","The river finds its way below","Trust the current, trust the tide","And let the music be your guide"],
+    ["Here we are, still standing tall","We rise again each time we fall","The light inside will never fade","We'll face whatever must be faced"],
+  ],
+  bridge:[
+    ["Maybe this is all we need","A moment, a breath, a simple creed","To keep on going, keep on trying"],
+    ["The truth is somewhere in between","The life we have and life we dream","And somehow that's enough"],
+  ],
+};
+ 
+// ローマ字変換マップ（よく使う日本語フレーズをローマ字で）
+const LYRIC_BANK_ROMA={
+  verse:[
+    ["Yoru no machi ni hitori aruite","Dare mo inai michi wo yuku","Kokoro no naka ni nokoru koe","Ima mo mada kikoeru yo"],
+    ["Asa no hikari ga sashikomu","Atarashii hi ga hajimaru","Nani mo kangaenakute ii","Tada iki wo shite iru dake"],
+    ["Furui uta ga kikoete kita","Ano koro wo omoidashita","Kawaranai mono ga aru","Sore dake de ii to omou"],
+  ],
+  chorus:[
+    ["Wasurerarenai, wasurerarenai","Kokoro ni nokoru ano hi wo","Ima mo zutto omoi tsuzukeru","Sore ga ai da to shitte iru"],
+    ["Mae wo mite susunde ikou","Kowaku nante nai sa","Issho ni iru kara daijoubu","Kimi to nara doko made mo"],
+  ],
+  bridge:[
+    ["Zutto zutto wasurenai","Ano toki no kimochi wo","Arigatou, mata au hi made"],
+  ],
+};
+ 
+// J-pop混合バンク
+const LYRIC_BANK_MIX={
+  verse:[
+    ["Walk with me through this endless night","街の灯りが滲んでいく","Your smile is all I need to find","帰り道がわからなくなる"],
+    ["Every morning starts the same","それでも今日は違う気がして","I reach out to touch the light","あなたの声が聞こえるから"],
+    ["夜が明ける前に","I want to tell you how I feel","言葉にならない想いを","Carry in my heart forever"],
+  ],
+  chorus:[
+    ["Say you'll stay, そばにいて","Even when the world feels cold","君がいれば大丈夫","That's the only truth I know"],
+    ["Hold me now, 離さないで","In this moment, you and I","時間よ止まれと願いながら","We shine like stars tonight"],
+  ],
+  bridge:[
+    ["これからもずっと、forever","Side by side, いつまでも","That's where I want to be"],
+  ],
+};
+ 
+function pickLyricsLine(bank,section){
+  const pool=bank[section];
+  if(!pool||!pool.length)return null;
+  return pick(pool);
+}
+ 
+function buildStructure(){
+  const structObj=LSEL.struct?LYRIC_STRUCTS.find(s=>s.id===LSEL.struct):null;
+  if(structObj){
+    // 選択された構成のid で組み立て
+    const id=structObj.id;
+    if(id==='vs_ch')    return ['verse','chorus','verse2','chorus'];
+    if(id==='vs_ch_br') return ['verse','chorus','bridge','chorus'];
+    if(id==='vs_only')  return ['verse','verse2','verse3'];
+    if(id==='intro_vs') return ['intro','verse','chorus','outro'];
+  }
+  // ランダム: デフォルトはV-C-V-C
+  return pick([
+    ['verse','chorus','verse2','chorus'],
+    ['verse','chorus','bridge','chorus'],
+    ['intro','verse','chorus','outro'],
+  ]);
+}
+ 
+function generateLyricsLocal(mood,genre){
+  const lang=LSEL.lang||'ja';
+  const theme=LSEL.theme||null;
+  const sections=buildStructure();
+ 
+  // バンク選択
+  let bank,bankEn,bankSecondary;
+  if(lang==='en'){
+    bank=LYRIC_BANK_EN;
+  } else if(lang==='roma'){
+    bank=LYRIC_BANK_ROMA;
+  } else if(lang==='mix'){
+    bank=LYRIC_BANK_MIX;
+  } else {
+    // 日本語: ムード別バンク
+    bank=LYRIC_BANK[mood]||LYRIC_BANK["穏やか・癒し"];
+  }
+ 
+  const usedVerseIdx=new Set();
+  const usedChorusIdx=new Set();
+  let cachedChorus=null; // [Chorus]は繰り返し同じ内容を使う
+ 
+  function pickSection(sec){
+    // verse系: ユニークな節を選ぶ
+    if(sec==='verse'||sec==='verse2'||sec==='verse3'){
+      const pool=(bank.verse||[]);
+      const available=pool.map((_,i)=>i).filter(i=>!usedVerseIdx.has(i));
+      const idx=available.length>0?pick(available):Math.floor(Math.random()*pool.length);
+      usedVerseIdx.add(idx);
+      return {tag:'[Verse]',lines:pool[idx]||pool[0]};
+    }
+    if(sec==='chorus'){
+      if(cachedChorus) return cachedChorus; // リピート
+      const pool=(bank.chorus||[]);
+      const idx=Math.floor(Math.random()*pool.length);
+      usedChorusIdx.add(idx);
+      cachedChorus={tag:'[Chorus]',lines:pool[idx]};
+      return cachedChorus;
+    }
+    if(sec==='bridge'){
+      const pool=(bank.bridge||bank.verse||[]);
+      return {tag:'[Bridge]',lines:pick(pool)};
+    }
+    if(sec==='intro'){
+      const pool=(bank.verse||[]);
+      const lines=pick(pool).slice(0,2); // 2行だけ
+      return {tag:'[Intro]',lines};
+    }
+    if(sec==='outro'){
+      if(cachedChorus) return {tag:'[Outro]',lines:cachedChorus.lines.slice(0,2)};
+      const pool=(bank.chorus||bank.verse||[]);
+      return {tag:'[Outro]',lines:pick(pool).slice(0,2)};
+    }
+    return null;
+  }
+ 
+  const parts=sections.map(s=>pickSection(s)).filter(Boolean);
+  return parts.map(p=>`${p.tag}\n${p.lines.join('\n')}`).join('\n\n');
+}
+ 
+/* ===================== RENDER ===================== */
+function renderResult(d){
+  const styleLen=d.styleField.length;
+  const cc='char-count'+(styleLen>STYLE_LIMIT?' over':styleLen>STYLE_LIMIT*0.85?' warn':'');
+ 
+  // ボーカル有無バッジ
+  const vocalBadge=d.vocal.hasVocal
+    ? `<span class="vocal-badge has-vocal">🎤 ボーカルあり &middot; ${esc(d.vocal.label)}</span>`
+    : `<span class="vocal-badge no-vocal">🎧 インストゥルメンタル</span>`;
+ 
+  // タグ表示
+  const partLabel=d.partPreset?d.partPreset.label:'';
+  const tagItems=[d.genre,d.mood,d.vocal.label,partLabel||d.arr.label,d.tempo].filter(Boolean);
+ 
+  document.getElementById('result').innerHTML=`<div class="result">
+  <div class="tags">${tagItems.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+ 
+  <div class="card gold"><div class="key-grid">
+    <div><div class="clabel y">キー</div><div class="key-val">${esc(d.keyStr)}</div></div>
+    <div>
+      <div class="chord-row">
+        <span class="clabel y" style="margin-bottom:0">コード進行</span>
+        <span class="dbadge d${d.chord.d}">${DL[d.chord.d]} ${esc(d.chord.label)}</span>
+      </div>
+      <div class="chord-val">${esc(d.realChords)}</div>
+      <div class="chord-roman">${esc(d.chord.chords)}</div>
+      <div class="chord-desc">${esc(d.chord.desc)}</div>
+    </div>
+  </div></div>
+ 
+  <div class="card purple">
+    <div class="clabel p">🎹 空いてるパート</div>
+    <div class="part-chips-disp">${d.openParts.map(p=>`<span class="part-chip-disp">${esc(p)}</span>`).join('')}</div>
+    <div class="part-desc-disp">${esc(d.partDesc)}</div>
+  </div>
+ 
+  <div class="card teal"><div class="clabel t">編曲タイプ</div><div class="ctext">${esc(d.arr.desc)}</div></div>
+ 
+  <div class="card">
+    ${vocalBadge}
+    <div class="field-row" style="margin-top:.75rem">
+      <span class="fname">Style of Music</span>
+      <div class="field-right">
+        <span class="${cc}" id="styleCount">${styleLen}/${STYLE_LIMIT}</span>
+        <button class="btn-copy-sm" id="btnStyleSm" onclick="copyText(document.getElementById('styleField').innerText,'btnStyleSm')">コピー</button>
+      </div>
+    </div>
+    <div class="fval" id="styleField" contenteditable="true" data-placeholder="スタイルを入力…">${esc(d.styleField)}</div>
+    <button class="btn-copy-big" id="btnStyle" onclick="copyText(document.getElementById('styleField').innerText,'btnStyle')">📋 スタイル欄をコピー</button>
+    <div class="edit-hint" style="margin-top:.4rem">↑ タップして編集できます</div>
+  </div>
+ 
+  <div class="card"><div class="clabel">曲の展開</div><div class="ctext">${esc(d.structure)}</div></div>
+  <div class="card"><div class="clabel">参考イメージ</div><div class="ctext2">${esc(d.ref)}</div></div>
+</div>`;
+ 
+  const se=document.getElementById('styleField'),ce=document.getElementById('styleCount');
+  if(se&&ce)se.addEventListener('input',()=>updateCharCount(se,ce));
+}
+ 
+/* ボーカル 6:4 ウェイト選択 */
+function pickWeightedVocal(){
+  return Math.random()<0.6 ? pick(VOCALS.filter(v=>v.hasVocal)) : VOCALS.find(v=>!v.hasVocal);
+}
+ 
+/* ===================== GENERATE ===================== */
+function generate(){
+  const btn=document.getElementById('genBtn');
+  btn.disabled=true; btn.textContent='⏳ 生成中...';
+  document.getElementById('hint').style.display='none';
+  showSkeleton();
+  window.scrollTo({top:0,behavior:'smooth'});
+ 
+  const isSel=currentMode==='sel';
+ 
+  // ── パラメータ決定 ──
+  // ボーカル選択: 6割ボーカルあり / 4割インスト
+  let vocal;
+  if(isSel&&SEL.vocal){
+    vocal=VOCALS.find(v=>v.label===SEL.vocal)||pickWeightedVocal();
+  } else {
+    vocal=pickWeightedVocal();
+  }
+  const genre  = isSel&&SEL.genre  ? SEL.genre  : pick(GENRES);
+  const mood   = isSel&&SEL.mood   ? SEL.mood   : pick(MOODS);
+  const keyRoot= isSel&&SEL.key    ? SEL.key    : pick(KEYS);
+  const modeObj= isSel&&SEL.scale  ? (MODEDATA.find(m=>m.label===SEL.scale)||pick(MODEDATA)) : pick(MODEDATA);
+  const chordPool=isSel&&SEL.diff  ? CHORDS.filter(c=>c.d===Number(SEL.diff)) : CHORDS;
+  const chord  = pick(chordPool.length?chordPool:CHORDS);
+  const keyStr = keyRoot+modeObj.suffix;
+  const realChords=toRealChords(chord.chords,keyRoot);
+  const tempo    = pick(TEMPOS);
+  const structure= pick(STRUCTURES);
+  const ref      = pick(REFS);
+ 
+  // ── パートプリセット ──
+  let partPreset=null, openParts=[], partDesc='', arr;
+  if(isSel&&selectedPart){
+    partPreset=PART_PRESETS.find(p=>p.id===selectedPart)||null;
+  }
+  if(partPreset){
+    openParts=partPreset.parts;
+    partDesc=partPreset.desc;
+    if(isSel&&SEL.arr){
+      arr=ARRS.find(a=>a.label===SEL.arr)||pick(ARRS);
+    } else if(partPreset.arrHint){
+      const pool=ARRS.filter(a=>partPreset.arrHint.includes(a.label));
+      arr=pick(pool.length?pool:ARRS);
+    } else {
+      arr=pick(ARRS);
+    }
+  } else {
+    const op=pick(OPEN_PARTS_LIST);
+    openParts=op.parts; partDesc=op.desc;
+    arr=isSel&&SEL.arr ? (ARRS.find(a=>a.label===SEL.arr)||pick(ARRS)) : pick(ARRS);
+  }
+ 
+  // ── スタイル欄組み立て ──
+  const partExtra=partPreset?`, ${partPreset.styleExtra}`:'';
+  const styleField=`${genre}, ${vocal.prompt}, ${arr.prompt}${partExtra}, key of ${keyStr}, ${tempo}, ${mood.split('・')[0].toLowerCase()}`;
+ 
+  // ── 歌詞生成（ローカル・同期） ──
+  const lyrics=vocal.hasVocal ? generateLyricsLocal(mood,genre) : null;
+ 
+  const entry={genre,mood,arr,vocal,tempo,structure,ref,openParts,partDesc,keyStr,chord,realChords,styleField,partPreset,lyrics};
+  history.unshift(entry);
+  if(history.length>5)history.pop();
+  currentIdx=0;
+  renderHistoryTabs();
+  renderResult(entry);
+  btn.disabled=false; btn.textContent='✦ 生成する';
+}
+ 
+/* ===================== INIT ===================== */
+initChips();
+</script>
+</body>
+</html>
